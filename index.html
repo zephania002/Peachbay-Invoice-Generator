@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeachBay Furnitures · Invoice Generator</title>
+  <meta name="theme-color" content="#FAF7F2">
+  <link rel="icon" type="image/png" href="assets/peachbay-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ TOP NAVIGATION ============ -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="assets/peachbay-logo.png" alt="PeachBay Furnitures logo" class="brand-logo">
+      <div class="brand-text">
+        <span class="brand-name">PeachBay Furnitures</span>
+        <h1 class="brand-title">Invoice Generator</h1>
+      </div>
+    </div>
+    <nav class="app-nav" aria-label="Main">
+      <button type="button" class="btn btn-outline" id="btnNew">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+        <span>New Invoice</span>
+      </button>
+      <button type="button" class="btn btn-outline" id="btnSaved" aria-pressed="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.2L5 17z" /></svg>
+        <span>Saved Invoices</span>
+        <span class="count-badge" id="savedCount">0</span>
+      </button>
+      <button type="button" class="btn btn-gold" id="btnPdfTop">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" /></svg>
+        <span>Download PDF</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ============ EDITOR VIEW ============ -->
+  <main class="workspace" id="editorView">
+
+    <!-- LEFT: form -->
+    <section class="form-panel" aria-label="Invoice form">
+      <form id="invoiceForm" novalidate autocomplete="off">
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Invoice details</h2>
+            <p>The number is generated for you and can be edited.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="f-number">Invoice number</label>
+              <input id="f-number" data-path="number" type="text" placeholder="PBF-2026-0001">
+            </div>
+            <div class="field">
+              <label for="f-status">Status</label>
+              <select id="f-status" data-path="status">
+                <option>Draft</option>
+                <option>Sent</option>
+                <option>Paid</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-date">Invoice date</label>
+              <div class="input-action">
+                <input id="f-date" data-path="date" type="date">
+                <button type="button" class="btn btn-quiet" id="btnRefreshDate" title="Set to today's date (Nairobi time)">Refresh date</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-due">Due date <span class="opt">optional</span></label>
+              <input id="f-due" data-path="dueDate" type="date">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Client</h2>
+            <p>Optional details only appear on the invoice when filled in.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="f-client-name">Client name</label>
+              <input id="f-client-name" data-path="client.name" type="text" placeholder="e.g. Esther Wanjiku" required>
+            </div>
+            <div class="field">
+              <label for="f-client-company">Company name <span class="opt">optional</span></label>
+              <input id="f-client-company" data-path="client.company" type="text" placeholder="e.g. Bayview Offices Ltd">
+            </div>
+            <div class="field">
+              <label for="f-client-phone">Phone number</label>
+              <input id="f-client-phone" data-path="client.phone" type="tel" inputmode="tel" placeholder="e.g. 0712 345 678">
+            </div>
+            <div class="field">
+              <label for="f-client-email">Email address</label>
+              <input id="f-client-email" data-path="client.email" type="email" inputmode="email" placeholder="e.g. client@email.com">
+            </div>
+            <div class="field span-2">
+              <label for="f-client-location">Location</label>
+              <input id="f-client-location" data-path="client.location" type="text" placeholder="e.g. Nyali, Mombasa">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Project</h2>
+            <p>Shown just below the invoice heading when provided.</p>
+          </div>
+          <div class="field">
+            <label for="f-project">Project or job title <span class="opt">optional</span></label>
+            <input id="f-project" data-path="project" type="text" list="projectList" placeholder="e.g. Recliner Seats Revamp">
+            <datalist id="projectList">
+              <option value="Office Seats Revamp"></option>
+              <option value="Recliner Seats Revamp"></option>
+              <option value="Living Room Furniture"></option>
+              <option value="Custom Office Furniture"></option>
+              <option value="Interior Design Project"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Items</h2>
+            <p>Quantities can be whole numbers, decimals or fractions, such as 2, 1.5 or 1/4.</p>
+          </div>
+          <div id="itemsList" class="items-list"></div>
+          <datalist id="unitList">
+            <option value="pcs"></option><option value="pieces"></option><option value="sets"></option>
+            <option value="seats"></option><option value="meters"></option><option value="yards"></option>
+            <option value="boxes"></option><option value="litres"></option><option value="units"></option>
+          </datalist>
+          <button type="button" class="btn btn-outline btn-block" id="btnAddItem">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+            <span>Add item</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Discount and VAT</h2>
+            <p>Both are optional. VAT is only applied when you switch it on.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="f-discount-type">Discount type</label>
+              <select id="f-discount-type" data-path="discount.type">
+                <option value="fixed">Fixed amount (KSh)</option>
+                <option value="percent">Percentage (%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-discount-value" id="discountValueLabel">Discount (KSh)</label>
+              <input id="f-discount-value" data-path="discount.value" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="field">
+              <span class="label-like">VAT</span>
+              <label class="switch" for="f-vat-enabled">
+                <input id="f-vat-enabled" data-path="vat.enabled" type="checkbox">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-text">Apply VAT to this invoice</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="f-vat-rate">VAT rate (%)</label>
+              <input id="f-vat-rate" data-path="vat.rate" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="16">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Logo</h2>
+            <p>The PeachBay logo is used by default. Upload a different image to replace it.</p>
+          </div>
+          <div class="logo-row">
+            <div class="logo-thumb"><img id="logoThumb" alt="Current invoice logo"></div>
+            <div class="logo-actions">
+              <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <button type="button" class="btn btn-outline" id="btnLogoUpload">
+                <span class="btn-label">Upload logo</span>
+                <span class="spinner" hidden></span>
+              </button>
+              <button type="button" class="btn btn-quiet" id="btnLogoReset" hidden>Use PeachBay logo</button>
+              <p class="hint">PNG, JPG, WebP or SVG up to 3 MB. The image keeps its proportions.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-summary">
+          <div class="card-head">
+            <h2>Summary</h2>
+          </div>
+          <dl class="mini-summary" id="miniSummary"></dl>
+        </div>
+
+        <div class="action-bar">
+          <span class="save-state" id="saveState" role="status">Not saved yet</span>
+          <div class="action-buttons">
+            <button type="button" class="btn btn-quiet" id="btnDuplicate" hidden>Duplicate</button>
+            <button type="button" class="btn btn-outline" id="btnSaveDraft">Save as draft</button>
+            <button type="button" class="btn btn-primary" id="btnSave">Save invoice</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT: live preview -->
+    <aside class="preview-panel" aria-label="Invoice preview">
+      <div class="preview-toolbar">
+        <div>
+          <h2>Live preview</h2>
+          <p class="preview-hint">A4 · updates as you type</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="btnPdf">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" /></svg>
+          <span class="btn-label">Download invoice PDF</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </div>
+      <p class="pdf-tip">In the print window, choose <strong>Save as PDF</strong> as the destination and turn off <strong>Headers and footers</strong>.</p>
+      <div class="preview-stage" id="previewStage">
+        <article class="invoice-paper" id="invoicePaper" aria-label="Invoice preview"></article>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============ SAVED INVOICES VIEW ============ -->
+  <main class="saved-view" id="savedView" hidden>
+    <div class="saved-head">
+      <div>
+        <h2>Saved invoices</h2>
+        <p id="savedSummary">Everything you save stays in this browser.</p>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></svg>
+        <label for="searchInput" class="sr-only">Search invoices</label>
+        <input id="searchInput" type="search" placeholder="Search by invoice number or client">
+      </div>
+    </div>
+
+    <div class="saved-table-wrap" id="savedTableWrap">
+      <table class="saved-table">
+        <thead>
+          <tr>
+            <th scope="col">Invoice</th>
+            <th scope="col">Client</th>
+            <th scope="col">Date</th>
+            <th scope="col" class="num">Total</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="savedBody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <h3 id="emptyTitle">No invoices saved yet</h3>
+      <p id="emptyText">Create an invoice and choose Save invoice. It will appear here.</p>
+      <button type="button" class="btn btn-primary" id="btnEmptyNew">Create an invoice</button>
+    </div>
+  </main>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog id="confirmDialog" class="dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p id="confirmText"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-outline" id="confirmCancel">Cancel</button>
+        <button type="submit" value="ok" class="btn btn-primary" id="confirmOk">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/logo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
